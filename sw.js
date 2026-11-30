@@ -1,7 +1,7 @@
 /* 오프라인 캐시: 앱 파일을 폰에 저장해 인터넷 없이 실행. 앱을 고치면 CACHE 버전을 올리세요. */
-const CACHE = 'r3-v5';
+const CACHE = 'r3-v6';
 const ASSETS = ['./', './index.html', './style.css', './manifest.webmanifest',
-  './js/core.js', './js/ui.js', './js/record.js', './js/prod.js', './js/month.js', './js/settings.js', './js/app.js',
+  './js/core.js', './js/ui.js', './js/record.js', './js/prod.js', './js/month.js', './js/settings.js', './js/stock.js', './js/app.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
 self.addEventListener('install', (e) => {

@@ -3,7 +3,7 @@
   'use strict';
   const { Store, today, monthOf, addMonths, monthLabel } = R3;
   const $ = (id) => document.getElementById(id);
-  const VIEWS = ['record', 'prod', 'month', 'settings'];
+  const VIEWS = ['record', 'prod', 'month', 'stock', 'settings'];
   const BACKUP_DAYS = 7;
 
   const firstRun = Store.init();
@@ -46,6 +46,7 @@
     const h = location.hash.replace('#', '');
     App.state.view = VIEWS.includes(h) ? h : 'record';
     document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('on', a.dataset.v === App.state.view));
+    document.querySelector('.monthbar').hidden = App.state.view === 'stock'; // 재고는 월과 무관
     refreshAlerts();
     window.scrollTo(0, 0);
     App.render();
