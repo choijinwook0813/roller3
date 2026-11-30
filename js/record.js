@@ -127,13 +127,18 @@
     b.textContent = form.id ? '수정 저장' : '저장 후 다음 식별표';
   }
 
+  // 아래 목록·합계는 맨 위에서 고른 주야(주간/야간)만 표시
   function paintList() {
-    const list = Store.tagsOn(form.date).sort((a, b) => a.shift.localeCompare(b.shift) || b.createdAt - a.createdAt);
-    $('r-list-title').textContent = `${dayLabel(form.date)} 식별표 ${list.length}건`;
+    const all = Store.tagsOn(form.date);
+    const list = all.filter((t) => t.shift === form.shift).sort((a, b) => b.createdAt - a.createdAt);
+    const other = all.length - list.length;
+    const otherName = SHIFT_NAME[form.shift === 'D' ? 'N' : 'D'];
+    $('r-list-title').textContent = `${dayLabel(form.date)} ${SHIFT_NAME[form.shift]} 식별표 ${list.length}건`;
     const def = list.filter((t) => t.kind === 'defect').reduce((a, t) => a + t.qty, 0);
     const rw = list.filter((t) => t.kind === 'rework').reduce((a, t) => a + t.qty, 0);
-    $('r-list-sum').innerHTML = list.length ? `<span class="d">불량 ${fmt(def)}</span><span class="r">리워크 ${fmt(rw)}</span>` : '';
-    $('r-list').innerHTML = list.length ? list.map(tagHtml).join('') : '<div class="empty">이 날짜에 입력한 식별표가 없습니다</div>';
+    $('r-list-sum').innerHTML = (list.length ? `<span class="d">불량 ${fmt(def)}</span><span class="r">리워크 ${fmt(rw)}</span>` : '')
+      + (other ? `<span>${otherName} ${other}건은 위에서 ${otherName}을 누르면 보입니다</span>` : '');
+    $('r-list').innerHTML = list.length ? list.map(tagHtml).join('') : `<div class="empty">이 날짜에 입력한 ${SHIFT_NAME[form.shift]} 식별표가 없습니다</div>`;
   }
 
   function tagHtml(t) {
@@ -164,7 +169,7 @@
     $('r-prevday').addEventListener('click', () => moveDay(-1));
     $('r-nextday').addEventListener('click', () => moveDay(1));
     $('r-today').addEventListener('click', () => moveDay(0));
-    $('r-shift').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { form.shift = b.dataset.v; setSeg('r-shift', form.shift); resetDup(); } });
+    $('r-shift').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { form.shift = b.dataset.v; setSeg('r-shift', form.shift); resetDup(); paintList(); } });
     $('r-proc').addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
