@@ -145,7 +145,7 @@
       const rules = Store.db.rules[p] || {};
       const def = R3.DEFAULT_RULES[p] || {};
       return `<div class="rule-proc" data-p="${esc(p)}"><h4>${esc(p)}</h4>
-        ${Object.keys(rules).map((r) => `<div class="rule-row" data-r="${esc(r)}">
+        ${Store.reasons(p).map((r) => `<div class="rule-row" data-r="${esc(r)}">
           <span class="nm">${esc(r)}${def[r] == null ? '<small>추가함</small>' : def[r] !== rules[r] ? '<small>변경함</small>' : ''}</span>
           <div class="kt"><button type="button" data-k="rework" class="${rules[r] === 'rework' ? 'on' : ''}">리워크</button><button type="button" data-k="defect" class="${rules[r] === 'defect' ? 'on' : ''}">불량</button></div>
           <button type="button" class="xbtn" data-del aria-label="${esc(r)} 버튼 삭제">×</button></div>`).join('')}

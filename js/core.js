@@ -3,13 +3,13 @@
   'use strict';
 
   // ------------------------------------------------------------ 공정·사유·기본 분류
-  const PROCESSES = ['황삭', '중삭', '단면', '사상', 'S/F', '기타'];
+  const PROCESSES = ['황삭', '중삭', '사상', '단면', 'S/F', '기타'];
   const R = 'rework', D = 'defect';
   const GRIND = { '드레싱 초품': R, '외관NG': D };
   const FACE = { 'R값NG': D, '과연삭': D, '품질세팅품': D, '흑피': D, '외관NG': D };
   const SF = { '품질세팅품': R, '진원도NG': R, '크라우닝NG': R, '상호차NG': R, '테이퍼NG': R, '외관NG': R, '조도NG': D, '미S/F': D };
-  const ETC = { '낙추품': D, '충돌품': D };
-  const DEFAULT_RULES = { '황삭': GRIND, '중삭': GRIND, '단면': FACE, '사상': GRIND, 'S/F': SF, '기타': ETC };
+  const ETC = { '충돌품': D, '낙추품': D };
+  const DEFAULT_RULES = { '황삭': GRIND, '중삭': GRIND, '사상': GRIND, '단면': FACE, 'S/F': SF, '기타': ETC };
   const KIND_NAME = { rework: '리워크', defect: '불량' };
   const SHIFT_NAME = { D: '주간', N: '야간' };
 
@@ -87,7 +87,18 @@
     markReal() { if (!this.db.firstRealAt) this.db.firstRealAt = Date.now(); },
     // 분류
     kindOf(process, reason) { const r = this.db.rules[process]; return (r && r[reason]) || null; },
-    reasons(process) { return Object.keys(this.db.rules[process] || {}); },
+    // 사유 순서: 기본 순서 먼저, 직접 추가한 사유는 뒤에 (추가한 순서대로)
+    reasons(process) {
+      const keys = Object.keys(this.db.rules[process] || {});
+      const order = Object.keys(DEFAULT_RULES[process] || {});
+      return [...order.filter((r) => keys.includes(r)), ...keys.filter((r) => !order.includes(r))];
+    },
+    // 식별표 정렬: 공정 순서 → 사유 순서 → 최근 입력 순
+    sortTags(list) {
+      const pi = (p) => { const i = PROCESSES.indexOf(p); return i < 0 ? 99 : i; };
+      const ri = (t) => { const i = this.reasons(t.process).indexOf(t.reason); return i < 0 ? 99 : i; };
+      return list.sort((a, b) => pi(a.process) - pi(b.process) || ri(a) - ri(b) || b.createdAt - a.createdAt);
+    },
     // 식별표
     tagsOn(date) { return this.db.tags.filter((t) => t.date === date); },
     tagsIn(month) { return this.db.tags.filter((t) => t.date.slice(0, 7) === month); },

@@ -130,7 +130,7 @@
   // 아래 목록·합계는 맨 위에서 고른 주야(주간/야간)만 표시
   function paintList() {
     const all = Store.tagsOn(form.date);
-    const list = all.filter((t) => t.shift === form.shift).sort((a, b) => b.createdAt - a.createdAt);
+    const list = Store.sortTags(all.filter((t) => t.shift === form.shift));
     const other = all.length - list.length;
     const otherName = SHIFT_NAME[form.shift === 'D' ? 'N' : 'D'];
     $('r-list-title').textContent = `${dayLabel(form.date)} ${SHIFT_NAME[form.shift]} 식별표 ${list.length}건`;

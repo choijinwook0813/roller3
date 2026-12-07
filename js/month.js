@@ -123,8 +123,8 @@
         <td>${Number(d.date.slice(8))}일 <span class="dw">${R3.dow(d.date)}</span>${warnShifts.length ? `<span class="warnmark" title="식별표는 있는데 생산량 없음">⚠</span>` : ''}</td>
         ${cols.map((s, i) => cells(d[s], s, scope === 'all')).join('')}</tr>`;
       if (openDate === d.date) {
-        const tags = (cur.byDate[d.date] || []).filter((t) => scope === 'T' || scope === 'all' || t.shift === scope)
-          .sort((a, b) => a.shift.localeCompare(b.shift) || b.qty - a.qty);
+        const tags = (cur.byDate[d.date] || []).filter((t) => scope === 'T' || scope === 'all' || t.shift === scope);
+        Store.sortTags(tags).sort((a, b) => a.shift.localeCompare(b.shift));
         row += `<tr><td class="expand" colspan="${width}">${warnShifts.length ? `<div class="sub" style="color:var(--def);font-weight:700;margin-bottom:6px">⚠ ${warnShifts.map((s) => SHIFT_NAME[s]).join('·')} 생산량이 입력되지 않았습니다</div>` : ''}
           ${tags.length ? tags.map(Pages.record.tagHtml).join('') : '<div class="sub">식별표 없음</div>'}</td></tr>`;
       }
